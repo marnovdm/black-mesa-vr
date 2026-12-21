@@ -15133,15 +15133,46 @@ void VR::NoteFlashlightState(const Vector& origin, const Vector& forward)
     const float len = m_FlashlightForward.Length();
     if (len > 0.001f)
         m_FlashlightForward = m_FlashlightForward * (1.f / len);
+    m_FlashlightTick = GetTickCount();
     m_FlashlightLive = true;
 }
 
-bool VR::CopyFlashlightState(Vector& origin, Vector& forward) const
+void VR::NoteHandFlashlight(const Vector& origin, const Vector& forward, int hand)
 {
-    if (!m_FlashlightLive)
+    if (hand < 0 || hand > 1 || !std::isfinite(origin.x) || !std::isfinite(forward.x))
+        return;
+    const float len = forward.Length();
+    if (origin.LengthSqr() < 1.f || !(len > 0.001f))
+        return;
+    m_HandBeamOrigin = origin;
+    m_HandBeamForward = forward * (1.f / len);
+    m_HandBeamHand = hand;
+    m_HandBeamTick = GetTickCount();
+}
+
+bool VR::CopyFlashlightState(Vector& origin, Vector& forward, int* emitterHand) const
+{
+    if (emitterHand)
+        *emitterHand = -1;
+    // Noted every frame while the light is on. m_FlashlightLive alone never
+    // went false again, so the gloves kept the beam boost after the
+    // flashlight was switched off.
+    const uint32_t now = GetTickCount();
+    if (!m_FlashlightLive || now - m_FlashlightTick > 500u)
         return false;
     origin = m_FlashlightOrigin;
     forward = m_FlashlightForward;
+    // FlashlightState is retargeted to the HMD (dUpdateFlashlightState), but
+    // the beam the player sees starts at a hand (dBmFlashlightUpdate). Use
+    // that one: lighting from the head brightened whichever hand was in view,
+    // including the palm the flashlight is held in.
+    if (m_HandBeamHand >= 0 && now - m_HandBeamTick <= 500u)
+    {
+        origin = m_HandBeamOrigin;
+        forward = m_HandBeamForward;
+        if (emitterHand)
+            *emitterHand = m_HandBeamHand;
+    }
     return true;
 }
 

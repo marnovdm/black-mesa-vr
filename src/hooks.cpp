@@ -9499,6 +9499,7 @@ void __fastcall Hooks::dBmFlashlightUpdate(void* ecx, void* edx, Vector* pos, vo
             {
                 p = hand;
                 vr = true;
+                m_VR->NoteHandFlashlight(hand, f, leftHand ? 0 : 1);
                 static int s_log;
                 if (s_log < 4)
                 {

@@ -342,18 +342,34 @@ namespace
             == vr::VRInputError_None;
     }
 
-    Vector FlashlightBoostAt(const Vector& palm)
+    // hand: 0 left, 1 right glove being shaded.
+    Vector FlashlightBoostAt(const Vector& palm, int hand)
     {
         Vector add(0.f, 0.f, 0.f);
         if (!g_Game || !g_Game->m_VR)
             return add;
         Vector origin{};
         Vector forward{};
-        if (!g_Game->m_VR->CopyFlashlightState(origin, forward))
+        int emitter = -1;
+        if (!g_Game->m_VR->CopyFlashlightState(origin, forward, &emitter))
             return add;
+        // The hand holding the light is behind the lens, not in the beam.
+        if (emitter == hand)
+        {
+            static bool s_logged;
+            if (!s_logged)
+            {
+                s_logged = true;
+                Game::logMsg("Glove flashlight boost: skipped on the %s hand (beam starts there)",
+                    hand == 0 ? "left" : "right");
+            }
+            return add;
+        }
         Vector delta = palm - origin;
         const float dist = delta.Length();
-        if (!(dist > 1.f) || !(dist < 2500.f))
+        // Within a hand's length of the source is the hand holding it (the
+        // pose filter can lag a frame behind the light).
+        if (!(dist > 8.f) || !(dist < 2500.f))
             return add;
         delta = delta * (1.f / dist);
         const float spot = delta.Dot(forward);
@@ -399,7 +415,7 @@ namespace
         return true;
     }
 
-    Vector SamplePalmSceneLight(const Vector& palm, float& outEnvExposure)
+    Vector SamplePalmSceneLight(const Vector& palm, int hand, float& outEnvExposure)
     {
         // Diffuse uses a high floor so indoor gloves stay readable.
         // Spec/cubemap uses raw luma so dark rooms do not stay chrome.
@@ -428,7 +444,7 @@ namespace
             rgb.y = lift * (1.f - kTint + kTint * ty);
             rgb.z = lift * (1.f - kTint + kTint * tz);
         }
-        const Vector beam = FlashlightBoostAt(palm);
+        const Vector beam = FlashlightBoostAt(palm, hand);
         rgb.x += beam.x * 0.28f;
         rgb.y += beam.y * 0.28f;
         rgb.z += beam.z * 0.28f;
@@ -880,7 +896,7 @@ bool BmVrGloves::DrawForEye(
             || hand.lightPalm.x != palm.x || hand.lightPalm.y != palm.y || hand.lightPalm.z != palm.z)
         {
             hand.lightExposure = 0.45f;
-            hand.lightRgb = SamplePalmSceneLight(palm, hand.lightExposure);
+            hand.lightRgb = SamplePalmSceneLight(palm, rightHand ? 1 : 0, hand.lightExposure);
             hand.lightPalm = palm;
             hand.lightTick = tick;
             hand.lightValid = true;

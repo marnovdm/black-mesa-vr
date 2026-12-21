@@ -424,6 +424,14 @@ public:
     Vector m_FlashlightOrigin{};
     Vector m_FlashlightForward{};
     bool m_FlashlightLive = false;
+    uint32_t m_FlashlightTick = 0;      // GetTickCount of the last NoteFlashlightState
+    // BM deferred flashlight as dBmFlashlightUpdate placed it on a hand
+    // (0 left, 1 right). The glove shading uses it so the beam brightens what
+    // it points at, never the hand it starts in.
+    Vector m_HandBeamOrigin{};
+    Vector m_HandBeamForward{};
+    int m_HandBeamHand = -1;
+    uint32_t m_HandBeamTick = 0;
     bool m_VrGlovesDrawnIntoScene = false;
     IDirect3DBaseTexture9* m_SceneCubemap = nullptr;
 
@@ -979,7 +987,9 @@ public:
     void NoteEngineScopeFov(float engineFov);
     void NoteStereoClipPlanes(float zNear, float zFar);
     void NoteFlashlightState(const Vector& origin, const Vector& forward);
-    bool CopyFlashlightState(Vector& origin, Vector& forward) const;
+    void NoteHandFlashlight(const Vector& origin, const Vector& forward, int hand);
+    // emitterHand: the hand the beam starts in (0 left, 1 right), -1 if not a hand.
+    bool CopyFlashlightState(Vector& origin, Vector& forward, int* emitterHand = nullptr) const;
     bool VrGlovesDrawnIntoScene() const { return m_VrGlovesDrawnIntoScene; }
     void CaptureFrameBeforePresent();
     bool BlitCurrentGameColorTo(IDirect3DSurface9* dst, bool flushGpu = false);
