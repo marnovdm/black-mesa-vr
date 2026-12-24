@@ -20081,7 +20081,7 @@ void VR::ApplyTwoHandWeaponAim()
     // Virtual stock (vr_virtual_stock.h). hands = the forward the hands ask for. Gives the
     // stock point relative to the gun hand, turned like d; false = off. weight 0..1 = how
     // much of it to use (the gun at the shoulder; the tau / gluon at any height).
-    const float stockLen = bmvr::stock::kLengthM * scale;
+    const float stockLen = bmvr::g_VirtualStockLengthCm * 0.01f * scale;
     auto stockPoint = [&](const Vector& hands, Vector& out, float& weight) {
         const int level = static_cast<int>(bmvr::g_VirtualStock + 0.5f);
         const bool gunOk = xenHandle ? bmvr::g_VirtualStockXen
@@ -20104,7 +20104,8 @@ void VR::ApplyTwoHandWeaponAim()
         PivotYaw(butt, -rotYaw);
         butt = gunTracking + butt - neck;
         const float dist = (butt + Vector(0.f, 0.f, 0.08f * scale)).Length() / scale;
-        const float want = xenHandle ? 1.f : bmvr::stock::ShoulderWeight(dist);
+        const int where = static_cast<int>(bmvr::g_VirtualStockWhere + 0.5f);
+        const float want = xenHandle ? 1.f : bmvr::stock::ShoulderWeight(dist, where);
         const float before = m_Stock.weight;
         out = m_Stock.Step(butt, dt, scale, bmvr::stock::ForLevel(level), want) + neck - gunTracking;
         PivotYaw(out, rotYaw);
@@ -20113,8 +20114,8 @@ void VR::ApplyTwoHandWeaponAim()
         if (s_lines < 60 && (before < 0.5f) != (weight < 0.5f))
         {
             ++s_lines;
-            Game::logMsg("Virtual stock: %s (%s, %s, butt %.2f m from the shoulders)", weight >= 0.5f ? "on" : "off",
-                m_VmClass.numpadKey.c_str(), level >= 2 ? "strong" : "light", dist);
+            Game::logMsg("Virtual stock: %s (%s, level %d, where %d, length %.0f cm, butt %.2f m from the shoulders)",
+                weight >= 0.5f ? "on" : "off", m_VmClass.numpadKey.c_str(), level, where, bmvr::g_VirtualStockLengthCm, dist);
         }
         return true;
     };

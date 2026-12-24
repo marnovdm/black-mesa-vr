@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-// Virtual stock (VirtualStock, developer row, off by default): with two hands on a long
+// Virtual stock (VirtualStock; test build: on, its own first tab): with two hands on a long
 // gun the aim runs from a stock point behind the gun hand to the support hand, instead of
 // from hand to hand. That line is about twice as long and the gun hand's shake is filtered
 // out of it.
@@ -14,15 +14,12 @@
 // Positions are relative to the neck, so a step or a lean takes the stock point along.
 namespace bmvr::stock
 {
-    constexpr float kLengthM = 0.30f;    // gun hand to butt
-    constexpr float kNearM = 0.30f;      // butt this close to the shoulders: full effect
-    constexpr float kFarM = 0.42f;       // none from here (gun at the hip)
     constexpr float kFadeSec = 0.25f;
 
     struct Tuning { float followSec, leashM; };
     inline Tuning ForLevel(int level)
     {
-        return level >= 2 ? Tuning{ 0.50f, 0.030f } : Tuning{ 0.25f, 0.015f };
+        return level >= 3 ? Tuning{ 0.80f, 0.045f } : level == 2 ? Tuning{ 0.50f, 0.030f } : Tuning{ 0.25f, 0.015f };
     }
 
     template <class V>
@@ -57,10 +54,14 @@ namespace bmvr::stock
         }
     };
 
-    // Distance butt - shoulder height (metres) to 0..1.
-    inline float ShoulderWeight(float distM)
+    // Distance butt - shoulder height (metres) to 0..1. where (VirtualStockWhere): 0 = near the
+    // shoulder, 1 = chest height too, 2 = always. Full effect up to nearM, none from farM.
+    inline float ShoulderWeight(float distM, int where)
     {
-        const float k = std::clamp((kFarM - distM) / (kFarM - kNearM), 0.f, 1.f);
+        if (where >= 2)
+            return 1.f;
+        const float nearM = where == 1 ? 0.45f : 0.30f, farM = where == 1 ? 0.60f : 0.42f;
+        const float k = std::clamp((farM - distM) / (farM - nearM), 0.f, 1.f);
         return k * k * (3.f - 2.f * k);
     }
 }

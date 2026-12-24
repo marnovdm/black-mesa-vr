@@ -494,8 +494,10 @@ namespace bmvr
     // User's tuned crossbow motion smoothing, 2026-12-20: while scoped, strength 0.3.
     float g_ScopeMotionSmoothing = 1.f;
     float g_ScopeMotionSmoothingStrength = 0.3f;
-    float g_VirtualStock = 0.f;
+    float g_VirtualStock = 1.f;   // test build only: on (0 on next-patch)
     bool g_VirtualStockXen = false;
+    float g_VirtualStockWhere = 0.f;
+    float g_VirtualStockLengthCm = 30.f;
     bool g_ScopeRaiseToZoom = true;
     // 24 cm (user 2026-12-02: 30 cm zoomed on just holding the crossbow).
     float g_ScopeRaiseMeters = 0.24f;
@@ -1792,7 +1794,11 @@ namespace bmvr
             else if (std::strcmp(n, "ScopeMotionSmoothing") == 0)
                 g_ScopeMotionSmoothing = std::clamp(std::round(static_cast<float>(atof(val))), 0.f, 2.f);
             else if (std::strcmp(n, "VirtualStock") == 0)
-                g_VirtualStock = std::clamp(std::round(static_cast<float>(atof(val))), 0.f, 2.f);
+                g_VirtualStock = std::clamp(std::round(static_cast<float>(atof(val))), 0.f, 3.f);
+            else if (std::strcmp(n, "VirtualStockWhere") == 0)
+                g_VirtualStockWhere = std::clamp(std::round(static_cast<float>(atof(val))), 0.f, 2.f);
+            else if (std::strcmp(n, "VirtualStockLengthCm") == 0)
+                g_VirtualStockLengthCm = std::clamp(static_cast<float>(atof(val)), 15.f, 50.f);
             else if (std::strcmp(n, "VirtualStockXen") == 0)
                 g_VirtualStockXen = (std::strcmp(val, "true") == 0 || std::strcmp(val, "1") == 0);
             else if (std::strcmp(n, "ScopeMotionSmoothingStrength") == 0)

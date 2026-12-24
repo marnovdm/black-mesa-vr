@@ -398,6 +398,39 @@ namespace
     {
         // A Tab row starts a tab; its rows follow until the next Tab row.
         static std::vector<Row> rows = {
+            // Test build only (user 2026-12-24): the virtual stock on a tab of its own, first, for the players who asked for it.
+            { "STOCK TEST", RowKind::Tab, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
+            { "VIRTUAL STOCK (TEST BUILD)", RowKind::Section, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
+            { "Virtual stock", RowKind::Choice, "VirtualStock", nullptr, &bmvr::g_VirtualStock, 1.f, 0.f, 3.f, "Off|Light|Strong|Very strong" },
+            { "Works when the gun is", RowKind::Choice, "VirtualStockWhere", nullptr, &bmvr::g_VirtualStockWhere, 1.f, 0.f, 2.f, "Near the shoulder|Chest height too|Anywhere" },
+            { "Stock length", RowKind::Number, "VirtualStockLengthCm", nullptr, &bmvr::g_VirtualStockLengthCm, 5.f, 15.f, 50.f, "%.0f cm" },
+            { "Tau and gluon too", RowKind::Toggle, "VirtualStockXen", &bmvr::g_VirtualStockXen, nullptr, 0, 0, 0, nullptr },
+            { "PLEASE TRY", RowKind::Section, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
+            { "1. Light against Off with the MP5: aim at something far away.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "2. Strong and Very strong: steadier, or does the gun lag behind?", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "3. Raise and lower the gun: does the aim jump or pull?", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "4. Shotgun and crossbow, also with the scope.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "5. Turn on Tau and gluon too, and compare it with off.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "6. Too long or too short for your arms? Change Stock length.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "Tell us which settings you liked best, and your headset.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "", RowKind::ColumnBreak, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
+            { "WHAT IT DOES", RowKind::Section, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
+            { "Hold a long gun with both hands, close to your shoulder. It now aims", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "as if its stock rests against you, so a shaky hand moves it less.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "It follows your hands: on a quick move it trails for a moment, then", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "it settles where your hands point.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "Off, or one hand on the gun: aims as it always did.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "WHICH GUNS", RowKind::Section, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
+            { "MP5, shotgun, crossbow: yes, with both hands on the gun.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "Tau, gluon: only with Tau and gluon too on. It then replaces their", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "normal two-handed aim (they never work at the same time), and it", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "works at any height.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "RPG, pistols, everything else: not changed.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "GOOD TO KNOW", RowKind::Section, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
+            { "Works when the gun is: pick Anywhere if you are not sure it is on.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "Zoomed in, the crossbow also has its own smoothing, as before.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "Motion smoothing and Gun feel (Hands & Weapons tab) change the aim", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
+            { "too. Leave them as they are while you compare.", RowKind::Info, nullptr, nullptr, nullptr, 0, 0, 0, "note" },
             { "GENERAL", RowKind::Tab, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
             { "TURNING", RowKind::Section, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
             { "Snap turning", RowKind::Toggle, "SnapTurning", &bmvr::g_SnapTurning, nullptr, 0, 0, 0, nullptr },
@@ -569,9 +602,6 @@ namespace
             { "WEAPON GRIP", RowKind::Section, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
             { "Toggle grip", RowKind::Toggle, "TwoHandGripToggle", &bmvr::g_TwoHandGripToggle, nullptr, 0, 0, 0, nullptr },
             { "Grip area scale", RowKind::Number, "TwoHandGripScale", nullptr, &bmvr::g_TwoHandGripScale, 0.1f, 0.5f, 3.f, "%.1fx" },
-            // Developer rows (user 2026-12-22, headset feel test), vr_virtual_stock.h.
-            { "Virtual stock", RowKind::Choice, "VirtualStock", nullptr, &bmvr::g_VirtualStock, 1.f, 0.f, 2.f, "Off|Light|Strong" },
-            { "Virtual stock: tau and gluon too", RowKind::Toggle, "VirtualStockXen", &bmvr::g_VirtualStockXen, nullptr, 0, 0, 0, nullptr },
             { "AIMING", RowKind::Section, nullptr, nullptr, nullptr, 0, 0, 0, nullptr },
             // One preset for dot + beam (user 2026-11-27); "without sights" = tau, gluon,
             // crossbow unscoped. Dot size and beam width are developer rows.
@@ -1328,7 +1358,7 @@ namespace
             "PickupCarryGlow",   // user 2026-12-15: not for players
             "ControlsPicture", "DamageFlashStrength", "VrHandsBlackMesaScale", "VrGunRightHand", "VrEngineOffHand", "VrHandsRollDeg",
             "HandHudUp", "HandHudForward", "HandHudSide", "HandHudTilt", "HandHudRoll",
-            "ScopeRaiseMeters", "ScopeGunSmoothSec", "ScopeMotionSmoothing", "ScopeMotionSmoothingStrength", "VirtualStock", "VirtualStockXen", "ThrowStroke", "LastShotHapticStrength", "DryFireHapticStrength", "VrClipHandPose", "VrClipHandSnap",
+            "ScopeRaiseMeters", "ScopeGunSmoothSec", "ScopeMotionSmoothing", "ScopeMotionSmoothingStrength", "ThrowStroke", "LastShotHapticStrength", "DryFireHapticStrength", "VrClipHandPose", "VrClipHandSnap",
             "VrCrosshairScale", "VrAimDotWorld", "VrAimDotWorldGlow", "VrAimDotWorldGlowSize", "VrAimDotWorldContrast", "VrAimDotWorldSolid", "VrLaserWidth", "VrBeamWorld", "VrLaserUnderWater", "VrLaserFog", "VrBeamWorldCore", "VrBeamWorldGlow", "VrBeamWorldGlowSize", "VrBeamWorldHaze", "VrBeamWorldHazeCm", "VrBeamWorldDust", "VrBeamWorldDustSize", "VrBeamWorldDrift", "OffhandGunCollision", "XenHandleGunHandAims", "XenHandleRigid", "XenHandleSupportShare", "StopBrake", "ValveUseButton", "ValveHandTurnDeg", "ButtonFingerStraight", "ButtonThumbCurl", "ButtonPressDepth", "ButtonFingerBaseBend", "ButtonFingerBaseSide", "ButtonFingerBaseTwist", "ButtonFingerMidBend", "ButtonFingerMidSide", "ButtonFingerMidTwist", "ButtonFingerTipBend", "ButtonFingerTipSide", "ButtonFingerTipTwist", "ButtonFlatStraight", "ButtonFlatBend", "ButtonFlatSpread", "ButtonFlatThumbCurl", "ButtonFlatThumbSwing", "ButtonPalmFwd", "ButtonPalmSide", "ButtonPalmUp", "ButtonPalmRadius", "ButtonSlamSpeed", "VentSmashSpeed", "VentSmashDamage", "XenLeverLength", "XenLeverBump", "XenLeverGrab", "XenLeverTipCm",
             "RoomscaleCloserGapCm", "RoomscaleCloserPlainGapCm", "RoomscaleCloserUseM",
             "PropBodySlim",   // user 2026-12-22: developer toggle, off
@@ -1396,6 +1426,9 @@ namespace
     int GestureFigureHit(bool rightSide, int px, int ly);
     bool IsGestureSlotRow(const Row& r);
     unsigned g_GestureHot = 0;
+    // Info row "note": its label is a line of plain text across the column (STOCK TEST tab).
+    constexpr int kNotePx = 44;
+    bool IsNoteRow(const Row& r) { return r.kind == RowKind::Info && r.fmt && std::strcmp(r.fmt, "note") == 0; }
     int RowHeight(const Row& r)
     {
         if (r.kind == RowKind::ColumnBreak)
@@ -1404,6 +1437,8 @@ namespace
             return kGestureFigureH;
         if (r.kind == RowKind::BindPicture)
             return PictureAreaHeight(r.fmt && r.fmt[0] == 'R' ? 1 : 0);
+        if (IsNoteRow(r))
+            return kNotePx;
         return IsHeading(r.kind) ? kSectionPx : kRowPx;
     }
 
@@ -3101,7 +3136,7 @@ namespace
             return !g_PhysicalWeapons;
         if (is({ "MotionSmoothingStrength" }))
             return !g_MotionSmoothing;
-        if (is({ "VirtualStockXen" }))
+        if (is({ "VirtualStockXen", "VirtualStockWhere", "VirtualStockLengthCm" }))
             return g_VirtualStock < 0.5f;
         if (is({ "ScopeMotionSmoothingStrength" }))
             return g_ScopeMotionSmoothing < 0.5f;
@@ -4745,6 +4780,14 @@ namespace
             }
             if (r.kind == RowKind::Info)
             {
+                if (IsNoteRow(r))
+                {
+                    int fontPx = 32;
+                    while (fontPx > 20 && c.textWidth(r.label, fontPx, false) > cw - 80)
+                        fontPx -= 2;
+                    c.text(r.label, x + 40, y0, x + cw - 40, y1, kText, fontPx, false, DT_LEFT);
+                    continue;
+                }
                 const std::string info = InfoText(r);
                 if (r.fmt && std::strcmp(r.fmt, "gunhand_note") == 0)
                 {
