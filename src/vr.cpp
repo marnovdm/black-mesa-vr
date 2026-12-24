@@ -20085,7 +20085,7 @@ void VR::ApplyTwoHandWeaponAim()
     auto stockPoint = [&](const Vector& hands, Vector& out, float& weight) {
         const int level = static_cast<int>(bmvr::g_VirtualStock + 0.5f);
         const bool gunOk = xenHandle ? bmvr::g_VirtualStockXen
-            : (m_VmClass.mp5 || m_VmClass.shotgun || m_VmClass.scoped);
+            : (m_VmClass.mp5 || m_VmClass.shotgun || m_VmClass.scoped || m_VmClass.rpg);
         const long long nowUs = std::chrono::duration_cast<std::chrono::microseconds>(
             std::chrono::steady_clock::now().time_since_epoch()).count();
         const float dt = m_StockLastUs ? static_cast<float>(nowUs - m_StockLastUs) * 1e-6f : 0.f;

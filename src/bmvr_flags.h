@@ -806,7 +806,7 @@ namespace bmvr
     extern float g_ScopeMotionSmoothing;
     extern float g_ScopeMotionSmoothingStrength;
     // Virtual stock (vr_virtual_stock.h; test build: STOCK TEST tab): two hands on the MP5,
-    // shotgun or crossbow at the shoulder aim from a stock point behind the gun hand.
+    // shotgun, crossbow or RPG at the shoulder aim from a stock point behind the gun hand.
     // VirtualStock 0 = off, 1 = light (default here), 2 = strong, 3 = very strong. VirtualStockXen: the tau / gluon
     // too, at any height (their handle sits beside the gun hand, a lever of only ~15 cm).
     extern float g_VirtualStock;
